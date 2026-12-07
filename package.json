@@ -2,15 +2,11 @@
   "name": "laporsampah",
   "version": "0.2.0",
   "private": true,
-  "workspaces": [
-    "frontend",
-    "backend"
-  ],
   "scripts": {
-    "build": "npm run build --workspace=frontend",
-    "typecheck": "npm run typecheck --workspace=frontend && npm run typecheck --workspace=backend",
-    "db:migrate": "npm run db:migrate --workspace=backend",
-    "db:seed-admin": "npm run db:seed-admin --workspace=backend",
-    "db:import-spatial": "npm run db:import-spatial --workspace=backend"
+    "build": "npm --prefix frontend run build",
+    "typecheck": "npm --prefix frontend run typecheck && npm --prefix backend run typecheck",
+    "db:migrate": "npm --prefix backend run db:migrate",
+    "db:seed-admin": "npm --prefix backend run db:seed-admin",
+    "db:import-spatial": "npm --prefix backend run db:import-spatial"
   }
 }
