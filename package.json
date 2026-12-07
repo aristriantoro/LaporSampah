@@ -2,6 +2,9 @@
   "name": "laporsampah",
   "version": "0.2.0",
   "private": true,
+  "workspaces": [
+    "backend"
+  ],
   "scripts": {
     "build": "npm --prefix frontend run build",
     "typecheck": "npm --prefix frontend run typecheck && npm --prefix backend run typecheck",
