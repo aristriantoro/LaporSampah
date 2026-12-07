@@ -1,0 +1,490 @@
+import React, { useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Banner } from '../components/Banner';
+import { LeafletMap } from '../components/LeafletMap';
+import { Logo } from '../components/Logo';
+import { KecamatanChip, StatusBadge, VerificationBadge } from '../components/StatusBadge';
+import { useRegions } from '../hooks/useRegions';
+import { api, extractApiError } from '../services/api';
+import { PublicReport } from '../types';
+import { formatDateWIB } from '../utils/format';
+import { detectKecamatan, isInsideBandarLampung } from '../utils/geo';
+
+const MAX_SIZE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const ALLOWED_EXT = /\.(jpe?g|png|webp)$/i;
+
+export function ReportFormPage() {
+  const { regions, loading: regionsLoading, error: regionsError, reload: reloadRegions } = useRegions();
+
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
+
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+
+  const [selectedLat, setSelectedLat] = useState<number | null>(null);
+  const [selectedLng, setSelectedLng] = useState<number | null>(null);
+  const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
+  const [gpsLoading, setGpsLoading] = useState(false);
+  const [gpsError, setGpsError] = useState<string | null>(null);
+
+  const [description, setDescription] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submittedReport, setSubmittedReport] = useState<PublicReport | null>(null);
+  const [idempotencyKey] = useState(() =>
+    typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}`
+  );
+
+  const isInside = useMemo(() => {
+    if (selectedLat === null || selectedLng === null) return false;
+    return isInsideBandarLampung(selectedLat, selectedLng, regions);
+  }, [selectedLat, selectedLng, regions]);
+
+  const detectedKecamatan = useMemo(() => {
+    if (!isInside || selectedLat === null || selectedLng === null) return null;
+    return detectKecamatan(selectedLat, selectedLng, regions);
+  }, [isInside, selectedLat, selectedLng, regions]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setPhotoError(null);
+    if (!ALLOWED_MIME.has(file.type.toLowerCase()) || !ALLOWED_EXT.test(file.name)) {
+      setPhotoFile(null);
+      if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+      setPhotoPreviewUrl(null);
+      setPhotoError('Foto tidak dapat diproses. Gunakan JPG, PNG, atau WEBP.');
+      return;
+    }
+
+    if (file.size > MAX_SIZE_BYTES) {
+      setPhotoFile(null);
+      if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+      setPhotoPreviewUrl(null);
+      setPhotoError('Ukuran foto maksimal 5 MB.');
+      return;
+    }
+
+    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+    setPhotoFile(file);
+    setPhotoPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const clearPhoto = () => {
+    setPhotoFile(null);
+    setPhotoError(null);
+    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+    setPhotoPreviewUrl(null);
+  };
+
+  const handleUseMyLocation = () => {
+    setGpsError(null);
+    if (!navigator.geolocation) {
+      setGpsError('Lokasi tidak dapat diperoleh. Pastikan izin lokasi telah diberikan.');
+      return;
+    }
+    setGpsLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setSelectedLat(pos.coords.latitude);
+        setSelectedLng(pos.coords.longitude);
+        setGpsAccuracy(pos.coords.accuracy);
+        setGpsLoading(false);
+      },
+      () => {
+        setGpsLoading(false);
+        setGpsError('Lokasi tidak dapat diperoleh. Pastikan izin lokasi telah diberikan.');
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+    );
+  };
+
+  const handleMapSelect = (lat: number, lng: number) => {
+    setGpsError(null);
+    setGpsAccuracy(null);
+    setSelectedLat(lat);
+    setSelectedLng(lng);
+  };
+
+  const missingReason = useMemo(() => {
+    if (regionsError) return 'Batas wilayah belum dimuat. Muat ulang data wilayah terlebih dahulu.';
+    if (!photoFile) return 'Silakan unggah foto sampah.';
+    if (selectedLat === null || selectedLng === null) return 'Silakan tentukan lokasi.';
+    if (!isInside) return 'Pilih lokasi di dalam wilayah Kota Bandar Lampung untuk melanjutkan.';
+    if (description.trim().length === 0) return 'Deskripsi laporan belum diisi.';
+    return null;
+  }, [regionsError, photoFile, selectedLat, selectedLng, isInside, description]);
+
+  const canSubmit = !missingReason && !regionsLoading && !submitting;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!canSubmit || !photoFile || selectedLat === null || selectedLng === null) return;
+
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const formData = new FormData();
+      formData.append('photo', photoFile);
+      formData.append('latitude', String(selectedLat));
+      formData.append('longitude', String(selectedLng));
+      formData.append('description', description.trim());
+
+      const res = await api.post<{ report: PublicReport }>('/reports', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          'Idempotency-Key': idempotencyKey,
+        },
+      });
+      setSubmittedReport(res.data.report);
+    } catch (err) {
+      setSubmitError(extractApiError(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (submittedReport) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <header className="bg-surface border-b border-outline-variant px-page-margin h-16 flex items-center justify-center">
+          <Logo size="sm" />
+        </header>
+
+        <main className="flex-1 flex items-center justify-center p-page-margin md:p-gutter-xl">
+          <section className="max-w-md w-full bg-surface border border-outline-variant rounded-lg p-gutter-xl shadow-[0_2px_8px_rgba(18,38,58,0.04)] flex flex-col items-center text-center gap-gutter-lg">
+            <div className="w-[72px] h-[72px] rounded-full bg-success-container text-success flex items-center justify-center">
+              <span className="material-symbols-outlined icon-filled text-[42px]" aria-hidden="true">
+                check_circle
+              </span>
+            </div>
+
+            <div>
+              <h1 className="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+                Laporan berhasil dikirim.
+              </h1>
+              <p className="font-body text-body-md text-on-surface-variant mt-gutter-xs">
+                Laporan sedang diperiksa admin sebelum ditampilkan pada peta publik.
+              </p>
+            </div>
+
+            <div className="w-full bg-background border border-outline-variant rounded-md p-gutter-lg text-left flex flex-col gap-gutter-md">
+              <div className="flex items-center justify-between">
+                <span className="font-label text-label-md text-on-surface-variant">Nomor Laporan</span>
+                <span className="font-mono text-body-lg font-bold text-on-surface">
+                  #{submittedReport.id}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-gutter-md">
+                <span className="font-label text-label-md text-on-surface-variant">Lokasi</span>
+                <span className="font-body text-body-md font-medium text-on-surface text-right">
+                  {submittedReport.locationName}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-gutter-md">
+                <span className="font-label text-label-md text-on-surface-variant">Tanggal</span>
+                <span className="font-body text-body-md text-on-surface tabular-nums">
+                  {formatDateWIB(submittedReport.createdAt, true)}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs border-t border-outline-variant">
+                <StatusBadge status={submittedReport.status} />
+                <VerificationBadge isVerified={submittedReport.isVerified} />
+              </div>
+            </div>
+
+            <div className="w-full flex flex-col gap-gutter-sm">
+              <Link
+                to="/my-reports"
+                className="inline-flex items-center justify-center w-full h-[48px] px-gutter-xl rounded-md bg-primary text-on-primary font-label text-body-lg font-semibold hover:bg-primary-dark"
+              >
+                Lihat Laporan
+              </Link>
+              <Link
+                to="/"
+                className="inline-flex items-center justify-center w-full h-[48px] px-gutter-xl rounded-md border border-primary bg-surface text-primary font-label text-body-lg font-semibold hover:bg-primary-container"
+              >
+                Kembali ke Beranda
+              </Link>
+            </div>
+          </section>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col pb-[132px]">
+      <header className="sticky top-0 z-30 bg-surface border-b border-outline-variant px-page-margin md:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+        <div className="flex items-center gap-gutter-md">
+          <Link
+            to="/"
+            aria-label="Kembali ke Beranda"
+            className="w-[44px] h-[44px] rounded-md border border-outline-variant bg-surface flex items-center justify-center hover:bg-background focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/30"
+          >
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+              arrow_back
+            </span>
+          </Link>
+          <h1 className="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">
+            Laporkan Titik Sampah
+          </h1>
+        </div>
+        <Logo size="sm" showText={false} />
+      </header>
+
+      <form onSubmit={handleSubmit} className="max-w-[1280px] w-full mx-auto px-page-margin md:px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
+        {regionsError && (
+          <Banner variant="error">
+            <div className="flex items-center justify-between gap-gutter-md">
+              <span>{regionsError}</span>
+              <button type="button" onClick={reloadRegions} className="underline font-semibold shrink-0">
+                Coba Lagi
+              </button>
+            </div>
+          </Banner>
+        )}
+
+        {submitError && <Banner variant="error">{submitError}</Banner>}
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+          {/* Kolom Kiri: Foto + Deskripsi */}
+          <div className="lg:col-span-5 flex flex-col gap-gutter-xl">
+            {/* 1. Foto Sampah */}
+            <section
+              className={`bg-surface border ${
+                photoError ? 'border-error' : 'border-outline-variant'
+              } rounded-lg p-gutter-lg md:p-gutter-xl shadow-[0_2px_8px_rgba(18,38,58,0.04)] flex flex-col gap-gutter-md`}
+            >
+              <div>
+                <h2 className="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">
+                  1. Foto Sampah
+                </h2>
+                <p className="font-body text-body-md text-on-surface-variant">
+                  JPG, JPEG, PNG, atau WEBP. Maks. 5 MB. Satu foto per laporan.
+                </p>
+              </div>
+
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                capture="environment"
+                onChange={handleFileChange}
+                className="sr-only"
+              />
+              <input
+                ref={galleryInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleFileChange}
+                className="sr-only"
+              />
+
+              {photoError && (
+                <div
+                  role="alert"
+                  className="border-2 border-dashed border-error bg-error-container/30 rounded-md p-gutter-lg flex flex-col items-center text-center gap-gutter-sm"
+                >
+                  <span className="material-symbols-outlined text-[32px] text-error" aria-hidden="true">
+                    broken_image
+                  </span>
+                  <p className="font-body text-body-md font-semibold text-on-error-container">
+                    {photoError}
+                  </p>
+                </div>
+              )}
+
+              {photoPreviewUrl ? (
+                <div className="flex flex-col gap-gutter-md">
+                  <div className="aspect-[16/9] rounded-md overflow-hidden border border-outline-variant bg-neutral-container">
+                    <img
+                      src={photoPreviewUrl}
+                      alt="Pratinjau foto titik sampah"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-gutter-sm">
+                    <button
+                      type="button"
+                      onClick={() => galleryInputRef.current?.click()}
+                      className="inline-flex items-center justify-center gap-gutter-xs h-[44px] px-gutter-md rounded-md border border-primary bg-surface text-primary font-label text-body-md font-semibold hover:bg-primary-container"
+                    >
+                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                        sync
+                      </span>
+                      <span>Ganti Foto</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={clearPhoto}
+                      className="inline-flex items-center justify-center gap-gutter-xs h-[44px] px-gutter-md rounded-md border border-outline bg-surface text-on-surface font-label text-body-md font-semibold hover:bg-background"
+                    >
+                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                        delete
+                      </span>
+                      <span>Hapus</span>
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                  <button
+                    type="button"
+                    onClick={() => cameraInputRef.current?.click()}
+                    className="inline-flex items-center justify-center gap-gutter-sm h-[48px] px-gutter-lg rounded-md bg-primary-container text-on-primary-container font-label text-body-md font-semibold hover:bg-primary/20 transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                      photo_camera
+                    </span>
+                    <span>Ambil Foto</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => galleryInputRef.current?.click()}
+                    className="inline-flex items-center justify-center gap-gutter-sm h-[48px] px-gutter-lg rounded-md border border-primary bg-surface text-primary font-label text-body-md font-semibold hover:bg-primary-container transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                      upload_file
+                    </span>
+                    <span>Unggah dari Perangkat</span>
+                  </button>
+                </div>
+              )}
+            </section>
+
+            {/* 3. Deskripsi */}
+            <section className="bg-surface border border-outline-variant rounded-lg p-gutter-lg md:p-gutter-xl shadow-[0_2px_8px_rgba(18,38,58,0.04)] flex flex-col gap-gutter-md">
+              <div className="flex items-center justify-between gap-gutter-sm">
+                <h2 className="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">
+                  3. Deskripsi
+                </h2>
+                <span
+                  aria-live="polite"
+                  className="font-label text-label-md text-on-surface-variant tabular-nums"
+                >
+                  {description.length}/300
+                </span>
+              </div>
+
+              <label className="flex flex-col gap-gutter-xs">
+                <span className="sr-only">Deskripsi kondisi sampah</span>
+                <textarea
+                  rows={4}
+                  maxLength={300}
+                  required
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Jelaskan kondisi sampah secara singkat."
+                  className="w-full p-gutter-lg rounded-md border border-outline bg-surface text-body-lg text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus:ring-[3px] focus:ring-primary/30 resize-none"
+                />
+              </label>
+            </section>
+          </div>
+
+          {/* Kolom Kanan: 2. Lokasi Sampah */}
+          <div className="lg:col-span-7">
+            <section
+              className={`bg-surface border ${
+                selectedLat !== null && !isInside ? 'border-error' : 'border-outline-variant'
+              } rounded-lg p-gutter-lg md:p-gutter-xl shadow-[0_2px_8px_rgba(18,38,58,0.04)] flex flex-col gap-gutter-md`}
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+                <div>
+                  <h2 className="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">
+                    2. Lokasi Sampah
+                  </h2>
+                  <p className="font-body text-body-md text-on-surface-variant">
+                    Gunakan GPS atau klik/geser marker langsung di peta Kota Bandar Lampung.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleUseMyLocation}
+                  disabled={gpsLoading}
+                  className="inline-flex items-center justify-center gap-gutter-sm h-[48px] px-gutter-lg rounded-md border border-primary bg-surface text-primary font-label text-body-md font-semibold hover:bg-primary-container shrink-0 disabled:opacity-60"
+                >
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    my_location
+                  </span>
+                  <span>{gpsLoading ? 'Mencari Lokasi…' : 'Gunakan Lokasi Saya'}</span>
+                </button>
+              </div>
+
+              {gpsError && (
+                <Banner variant="warning">
+                  {gpsError} Silakan tentukan titik lokasi secara manual pada peta di bawah ini.
+                </Banner>
+              )}
+
+              {gpsAccuracy !== null && gpsAccuracy > 100 && (
+                <Banner variant="warning">
+                  Akurasi GPS rendah (±{Math.round(gpsAccuracy)} m). Geser marker bila perlu agar titik lebih tepat.
+                </Banner>
+              )}
+
+              <LeafletMap
+                mode="picker"
+                regions={regions}
+                selectedLat={selectedLat}
+                selectedLng={selectedLng}
+                isInside={isInside}
+                gpsAccuracyMeters={gpsAccuracy}
+                onSelectLocation={handleMapSelect}
+                heightClass="h-[280px] md:h-[380px]"
+                ariaLabel="Peta pemilihan titik lokasi sampah di Kota Bandar Lampung"
+              />
+
+              {selectedLat !== null && selectedLng !== null && (
+                <div className="flex flex-col gap-gutter-sm">
+                  {isInside ? (
+                    <Banner variant="success">
+                      ✓ Lokasi berada di wilayah Kota Bandar Lampung.
+                    </Banner>
+                  ) : (
+                    <Banner variant="error">
+                      <div>
+                        <p>✕ Lokasi berada di luar wilayah Kota Bandar Lampung.</p>
+                        <p className="font-normal mt-1">
+                          Lokasi berada di luar wilayah Kota Bandar Lampung. Laporan hanya dapat dibuat di dalam wilayah Kota Bandar Lampung.
+                        </p>
+                      </div>
+                    </Banner>
+                  )}
+
+                  {detectedKecamatan && (
+                    <div className="flex items-center">
+                      <KecamatanChip kecamatan={detectedKecamatan} />
+                    </div>
+                  )}
+                </div>
+              )}
+            </section>
+          </div>
+        </div>
+
+        {/* Sticky bottom submit bar */}
+        <div className="fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-outline-variant px-page-margin py-gutter-md pb-safe shadow-lg">
+          <div className="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+            <p className="font-body text-body-md text-on-surface-variant text-center sm:text-left">
+              {missingReason || 'Semua data lengkap. Siap mengirim laporan.'}
+            </p>
+            <button
+              type="submit"
+              disabled={!canSubmit}
+              className="w-full sm:w-auto sm:min-w-[220px] inline-flex items-center justify-center gap-gutter-sm h-[48px] px-gutter-xl rounded-md bg-primary text-on-primary font-label text-body-lg font-semibold hover:bg-primary-dark transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/30 disabled:bg-neutral-container disabled:text-on-neutral-container disabled:cursor-not-allowed"
+            >
+              <span>{submitting ? 'Mengirim…' : 'Kirim Laporan'}</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+}
