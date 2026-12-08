@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lapor Sampah — Bersama Wujudkan Bandar Lampung yang Bersih</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#163A5F',
+                            900: '#0F2942',
+                            950: '#091A2B',
+                        },
+                        forest: {
+                            50: '#F0FDF4',
+                            100: '#DCFCE7',
+                            500: '#22C55E',
+                            600: '#16A34A',
+                            700: '#15803D',
+                            800: '#166534',
+                            900: '#14532D',
+                        },
+                        fresh: {
+                            400: '#4ADE80',
+                            500: '#22C55E',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 40px -10px rgba(15, 41, 66, 0.08)',
+                        'glow': '0 10px 25px -5px rgba(22, 163, 74, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F8FAFC;
+            color: #0F2942;
+            overflow-x: hidden;
+        }
+        
+        /* Pola Grid Halus untuk Latar Peta & Hero */
+        .bg-grid-pattern {
+            background-image: 
+                linear-gradient(to right, rgba(22, 101, 52, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(22, 101, 52, 0.05) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        /* Animasi Pulse pada Pin Peta */
+        @keyframes pinPulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            70% { transform: scale(2.2); opacity: 0; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+        .pin-pulse {
+            animation: pinPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-forest-500 selection:text-white">
+
+    <!-- ==================== NAVBAR ==================== -->
+    <header class="sticky top-0 z-40 w-full bg-white/90 backdrop-blur-md border-b border-slate-200/80 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Brand Logo (Custom SVG sesuai logo Lapor Sampah) -->
+                <a href="#" class="flex items-center gap-3 group focus:outline-none">
+                    <div class="relative w-12 h-12 flex items-center justify-center rounded-2xl bg-gradient-to-br from-forest-50 to-forest-100 border border-forest-200 shadow-sm group-hover:scale-105 transition-transform">
+                        <!-- Custom SVG Emblem Lapor Sampah -->
+                        <svg viewBox="0 0 64 64" class="w-10 h-10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Lingkaran Daun Latar -->
+                            <path d="M12 44C8 34 12 18 26 12C38 7 50 14 54 24" stroke="#4ADE80" stroke-width="3.5" stroke-linecap="round"/>
+                            <!-- Smartphone -->
+                            <rect x="14" y="10" width="24" height="40" rx="5" transform="rotate(-10 14 10)" fill="#0F2942"/>
+                            <rect x="17" y="13" width="18" height="33" rx="3" transform="rotate(-10 17 13)" fill="#F8FAFC"/>
+                            <!-- Bingkai Kamera di Layar -->
+                            <path d="M21 29L20.5 26L23.5 25.5M30 24.5L33 24L33.5 27M22 36L22.5 39L25.5 38.5M31.5 37.5L34.5 37L34 34" stroke="#0F2942" stroke-width="1.8" stroke-linecap="round"/>
+                            <!-- Pin Merah Lokasi -->
+                            <path d="M25 16C22.8 16 21 17.8 21 20C21 23 25 26.5 25 26.5C25 26.5 29 23 29 20C29 17.8 27.2 16 25 16Z" fill="#EF4444"/>
+                            <circle cx="25" cy="20" r="1.5" fill="white"/>
+                            <!-- Tempat Sampah Hijau -->
+                            <path d="M33 30H53L50.5 52C50.3 53.7 48.9 55 47.2 55H38.8C37.1 55 35.7 53.7 35.5 52L33 30Z" fill="#166534" stroke="#0F2942" stroke-width="2"/>
+                            <rect x="31" y="26" width="24" height="5" rx="2.5" fill="#22C55E" stroke="#0F2942" stroke-width="2"/>
+                            <!-- Kantong Sampah Hitam -->
+                            <path d="M36 26C36 21 39 18 43 18C47 18 50 21 50 26H36Z" fill="#334155" stroke="#0F2942" stroke-width="1.8"/>
+                            <!-- Daun Segar di Kanan -->
+                            <path d="M48 48C54 48 59 43 59 37C53 37 48 42 48 48Z" fill="#4ADE80" stroke="#0F2942" stroke-width="1.8"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <div class="flex items-center gap-1 font-display font-extrabold text-xl tracking-tight leading-none">
+                            <span class="text-navy-900">Lapor</span>
+                            <span class="text-forest-600">Sampah</span>
+                        </div>
+                        <span class="text-[11px] font-medium text-slate-500 mt-1 tracking-wide">
+                            Laporkan • Bersihkan • Kota Lebih Sehat
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Menu -->
+                <nav class="hidden md:flex items-center gap-1 bg-slate-100/80 p-1.5 rounded-2xl border border-slate-200/60">
+                    <a href="#beranda" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-forest-800 shadow-sm transition-all flex items-center gap-2">
+                        <i data-lucide="home" class="w-4 h-4 text-forest-600"></i>
+                        Beranda
+                    </a>
+                    <a href="#peta-sebaran" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-navy-900 hover:bg-white/60 transition-all flex items-center gap-2">
+                        <i data-lucide="map" class="w-4 h-4 text-slate-400"></i>
+                        Peta Sebaran
+                    </a>
+                    <a href="#daftar-laporan" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-navy-900 hover:bg-white/60 transition-all flex items-center gap-2">
+                        <i data-lucide="clipboard-list" class="w-4 h-4 text-slate-400"></i>
+                        Daftar Laporan
+                    </a>
+                    <a href="#edukasi" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-navy-900 hover:bg-white/60 transition-all flex items-center gap-2">
+                        <i data-lucide="sprout" class="w-4 h-4 text-slate-400"></i>
+                        Edukasi
+                    </a>
+                </nav>
+
+                <!-- Action Buttons -->
+                <div class="hidden sm:flex items-center gap-3">
+                    <button onclick="openReportModal()" class="px-5 py-2.5 rounded-xl bg-forest-600 hover:bg-forest-700 active:scale-95 text-white font-semibold text-sm shadow-glow transition-all flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="camera" class="w-4 h-4"></i>
+                        Laporkan Sampah
+                    </button>
+                    <button onclick="openLoginModal()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-navy-900 border border-slate-200 font-semibold text-sm transition-all cursor-pointer">
+                        Masuk
+                    </button>
+                </div>
+
+                <!-- Mobile Hamburger Button -->
+                <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl text-navy-900 hover:bg-slate-100 focus:outline-none">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-5 space-y-2 shadow-lg">
+            <a href="#beranda" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl bg-forest-50 text-forest-800 font-semibold text-sm">Beranda</a>
+            <a href="#peta-sebaran" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 font-medium text-sm">Peta Sebaran</a>
+            <a href="#daftar-laporan" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 font-medium text-sm">Daftar Laporan</a>
+            <a href="#edukasi" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 font-medium text-sm">Edukasi Lingkungan</a>
+            <div class="pt-3 flex flex-col gap-2 border-t border-slate-100">
+                <button onclick="toggleMobileMenu(); openReportModal()" class="w-full py-3 rounded-xl bg-forest-600 text-white font-semibold text-sm flex items-center justify-center gap-2">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                    Laporkan Sampah Sekarang
+                </button>
+                <button onclick="toggleMobileMenu(); openLoginModal()" class="w-full py-2.5 rounded-xl bg-slate-100 text-navy-900 font-semibold text-sm">
+                    Masuk Akun Warga / Petugas
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="beranda" class="relative pt-10 pb-16 lg:pt-16 lg:pb-24 overflow-hidden">
+        <!-- Background Foto Taman Kota Hijau & Bersih yang Jelas dengan Fallback -->
+        <div class="absolute inset-0 z-0 pointer-events-none bg-gradient-to-br from-forest-50 via-emerald-100 to-slate-100">
+            <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1920&q=85" 
+                 alt="Pemandangan Taman Kota Hijau dan Asri Bandar Lampung" 
+                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=1920&q=80';" 
+                 class="w-full h-full object-cover object-center opacity-55 scale-105">
+            <!-- Overlay Gradien Lembut (Putih / Hijau Muda Transparan) agar Foto Terlihat Nyata namun Teks Kontras -->
+            <div class="absolute inset-0 bg-gradient-to-r from-white/90 via-white/75 to-forest-50/55"></div>
+            <div class="absolute inset-0 bg-gradient-to-b from-white/40 via-transparent to-[#F8FAFC]"></div>
+        </div>
+
+        <!-- Dekorasi Cahaya Latar Belakang -->
+        <div class="absolute top-0 right-0 -translate-y-12 translate-x-1/4 w-[500px] h-[500px] bg-fresh-400/20 rounded-full blur-3xl pointer-events-none z-0"></div>
+        <div class="absolute bottom-0 left-0 translate-y-1/4 -translate-x-1/4 w-[400px] h-[400px] bg-forest-600/15 rounded-full blur-3xl pointer-events-none z-0"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+                
+                <!-- Kolom Kiri: Copywriting, CTA & Statistik -->
+                <div class="lg:col-span-6 space-y-7">
+                    <!-- Badge Wilayah -->
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-forest-200 text-forest-800 text-xs sm:text-sm font-semibold shadow-xs">
+                        <span class="w-2 h-2 rounded-full bg-forest-600 animate-pulse"></span>
+                        <span>🌿 Kota Bandar Lampung • 20 Kecamatan</span>
+                    </div>
+
+                    <!-- Headline Utama -->
+                    <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-[54px] text-navy-900 leading-[1.15] tracking-tight drop-shadow-xs">
+                        Bersama Wujudkan <span class="text-transparent bg-clip-text bg-gradient-to-r from-forest-800 to-forest-600">Bandar Lampung</span> yang <span class="relative inline-block text-forest-600">
+                            Bersih.
+                            <svg class="absolute -bottom-2 left-0 w-full h-3 text-fresh-400/80" viewBox="0 0 200 12" fill="none" preserveAspectRatio="none">
+                                <path d="M2 10C50 2 150 2 198 10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                    </h1>
+
+                    <!-- Deskripsi -->
+                    <p class="text-slate-800 text-base sm:text-lg leading-relaxed max-w-xl font-medium">
+                        <strong class="text-navy-900 font-bold">Temukan. Laporkan. Bersihkan.</strong> LaporSampah memudahkan warga melaporkan titik penumpukan sampah dengan foto dan koordinat akurat, memantau peta sebaran, serta mengawal proses penanganannya secara transparan.
+                    </p>
+
+                    <!-- Tombol CTA Utama -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
+                        <button onclick="openReportModal()" class="px-7 py-4 rounded-2xl bg-forest-600 hover:bg-forest-700 active:scale-[0.99] text-white font-bold text-base shadow-glow transition-all flex items-center justify-center gap-2.5 cursor-pointer">
+                            <i data-lucide="camera" class="w-5 h-5"></i>
+                            <span>Laporkan Sampah</span>
+                        </button>
+                        <a href="#peta-sebaran" class="px-7 py-4 rounded-2xl bg-white/85 hover:bg-white backdrop-blur-md text-forest-800 border-2 border-forest-200 hover:border-forest-400 font-bold text-base shadow-xs transition-all flex items-center justify-center gap-2.5">
+                            <i data-lucide="map-pin" class="w-5 h-5 text-forest-600"></i>
+                            <span>Lihat Peta Sampah</span>
+                        </a>
+                    </div>
+
+                    <!-- Statistik Real-Time (Glassmorphism Cards) -->
+                    <div class="pt-4 border-t border-slate-300/70">
+                        <div class="grid grid-cols-3 gap-3 sm:gap-5">
+                            <!-- Stat 1 -->
+                            <button onclick="filterReportsByStat('all')" class="text-left p-3.5 rounded-2xl bg-white/85 hover:bg-white backdrop-blur-md border border-white/90 hover:border-navy-800/30 shadow-sm transition-all group cursor-pointer">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span id="stat-total" class="font-display font-extrabold text-2xl sm:text-3xl text-navy-900 group-hover:text-forest-700 transition-colors">142</span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-navy-900"></span>
+                                </div>
+                                <p class="text-xs sm:text-sm font-medium text-slate-600 leading-snug">Laporan Terverifikasi</p>
+                            </button>
+
+                            <!-- Stat 2 -->
+                            <button onclick="filterReportsByStat('Diproses')" class="text-left p-3.5 rounded-2xl bg-white/85 hover:bg-white backdrop-blur-md border border-white/90 hover:border-sky-400 shadow-sm transition-all group cursor-pointer">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span id="stat-proses" class="font-display font-extrabold text-2xl sm:text-3xl text-sky-600">28</span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-sky-500 animate-ping"></span>
+                                </div>
+                                <p class="text-xs sm:text-sm font-medium text-slate-600 leading-snug">Sedang Diproses</p>
+                            </button>
+
+                            <!-- Stat 3 -->
+                            <button onclick="filterReportsByStat('Selesai')" class="text-left p-3.5 rounded-2xl bg-white/85 hover:bg-white backdrop-blur-md border border-white/90 hover:border-forest-500 shadow-sm transition-all group cursor-pointer">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span id="stat-selesai" class="font-display font-extrabold text-2xl sm:text-3xl text-forest-600">114</span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-forest-500"></span>
+                                </div>
+                                <p class="text-xs sm:text-sm font-medium text-slate-600 leading-snug">Telah Dibersihkan</p>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Kartu Pemantauan Kota Bersih & Peta Interaktif -->
+                <div id="peta-sebaran" class="lg:col-span-6 scroll-mt-24">
+                    <div class="bg-white/85 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-soft border border-white/90 relative">
+                    <div class="bg-white/95 backdrop-blur-xl rounded-3xl p-5 sm:p-6 shadow-2xl border border-white/40 relative">
+                        
+                        <!-- Header Kartu Peta -->
+                        <div class="flex items-center justify-between gap-4 mb-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-forest-100 border border-forest-200 flex items-center justify-center text-forest-700 shrink-0">
+                                    <i data-lucide="leaf" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h2 class="font-display font-bold text-base sm:text-lg text-navy-900 leading-tight">Pemantauan Kota Bersih</h2>
+                                    <p class="text-xs text-slate-500 mt-0.5">Validasi spasial batas Kota Bandar Lampung</p>
+                                </div>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-forest-50 border border-forest-200 text-forest-700 text-xs font-bold">
+                                <span class="w-2 h-2 rounded-full bg-forest-500 animate-pulse"></span>
+                                Aktif
+                            </span>
+                        </div>
+
+                        <!-- Kanvas Peta Spasial Interaktif Bandar Lampung -->
+                        <div class="relative w-full h-[320px] sm:h-[360px] rounded-2xl bg-[#F4F9F5] bg-grid-pattern border border-forest-200/80 overflow-hidden select-none">
+                            
+                            <!-- Label Koordinat Pojok -->
+                            <div class="absolute top-3 left-3 z-10 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-mono text-slate-600 shadow-xs">
+                                5°25'45"S 105°15'45"E
+                            </div>
+
+                            <!-- Petunjuk Klik Pin -->
+                            <div class="absolute top-3 right-3 z-10 bg-navy-900/85 text-white px-2.5 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1.5">
+                                <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-fresh-400"></i>
+                                Klik pin untuk detail
+                            </div>
+
+                            <!-- SVG Poligon Wilayah Bandar Lampung & Teluk Lampung -->
+                            <svg viewBox="0 0 500 340" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Area Laut Teluk Lampung di Bagian Selatan/Bawah -->
+                                <path d="M0 245C110 230 190 275 290 265C390 255 445 215 500 220V340H0V245Z" fill="#E0F2FE" opacity="0.65"/>
+                                <text x="360" y="305" fill="#0284C7" font-size="11" font-weight="600" opacity="0.7" font-family="Inter">Teluk Lampung</text>
+
+                                <!-- Jalan Arteri Utama (Simulasi Jalan Lintas / Kartini / Teuku Umar) -->
+                                <path d="M120 40 L210 130 L240 220 L180 270" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M80 150 L210 130 L370 110 L440 160" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M240 220 L350 215 L420 185" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round"/>
+
+                                <!-- Poligon Batas Administrasi Bandar Lampung -->
+                                <path d="M115 75 C165 42, 275 38, 355 68 C425 95, 455 155, 420 205 C385 245, 305 248, 245 255 C175 262, 110 245, 85 195 C65 150, 75 102, 115 75 Z" 
+                                      fill="#DCFCE7" fill-opacity="0.55" 
+                                      stroke="#166534" stroke-width="2.2" stroke-dasharray="6 5"/>
+
+                                <!-- Label Nama Kecamatan pada Peta -->
+                                <text x="165" y="95" fill="#166534" font-size="10" font-weight="700" opacity="0.65">KEDATON</text>
+                                <text x="295" y="100" fill="#166534" font-size="10" font-weight="700" opacity="0.65">SUKARAME</text>
+                                <text x="195" y="160" fill="#166534" font-size="10" font-weight="700" opacity="0.65">TJ. KARANG PUSAT</text>
+                                <text x="130" y="215" fill="#166534" font-size="10" font-weight="700" opacity="0.65">TELUK BETUNG</text>
+                                <text x="330" y="185" fill="#166534" font-size="10" font-weight="700" opacity="0.65">PANJANG</text>
+                            </svg>
+
+                            <!-- Container Pin Titik Laporan (Dirender lewat JS agar interaktif) -->
+                            <div id="map-pins-container" class="absolute inset-0"></div>
+
+                            <!-- Popup Detail Mini di dalam Peta saat Pin Diklik -->
+                            <div id="map-detail-card" class="hidden absolute bottom-3 left-3 right-3 z-20 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 border border-slate-200 shadow-lg transition-all">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="flex items-start gap-3">
+                                        <div id="map-card-icon" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
+                                            <i data-lucide="trash-2" class="w-5 h-5"></i>
+                                        </div>
+                                        <div>
+                                            <div class="flex items-center gap-2 flex-wrap">
+                                                <span id="map-card-status" class="px-2 py-0.5 rounded-md text-[11px] font-bold">Status</span>
+                                                <span id="map-card-kecamatan" class="text-xs font-bold text-navy-900">Kecamatan</span>
+                                                <span id="map-card-time" class="text-[11px] text-slate-400">• 2 jam lalu</span>
+                                            </div>
+                                            <h4 id="map-card-title" class="font-bold text-sm text-navy-900 mt-1">Judul Laporan</h4>
+                                            <p id="map-card-desc" class="text-xs text-slate-600 line-clamp-1 mt-0.5">Deskripsi singkat lokasi</p>
+                                        </div>
+                                    </div>
+                                    <button onclick="closeMapDetail()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                                        <i data-lucide="x" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Legenda Filter di Bawah Peta -->
+                        <div class="grid grid-cols-3 gap-2.5 mt-4">
+                            <button onclick="filterMapPins('Dilaporkan')" id="btn-map-Dilaporkan" class="map-filter-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                <span>Dilaporkan</span>
+                            </button>
+                            <button onclick="filterMapPins('Diproses')" id="btn-map-Diproses" class="map-filter-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                                <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                                <span>Diproses</span>
+                            </button>
+                            <button onclick="filterMapPins('Selesai')" id="btn-map-Selesai" class="map-filter-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-forest-50 hover:bg-forest-100 border border-forest-200 text-forest-800 text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                                <span class="w-2.5 h-2.5 rounded-full bg-forest-600"></span>
+                                <span>Selesai</span>
+                            </button>
+                        </div>
+                        <div class="mt-2 text-center">
+                            <button onclick="filterMapPins('all')" id="btn-map-reset" class="hidden text-xs font-semibold text-forest-700 hover:underline cursor-pointer">
+                                Tampilkan Semua Titik di Peta
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CARA KERJA (3 LANGKAH MUDAH) ==================== -->
+    <section class="py-16 lg:py-24 bg-white border-y border-slate-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Header Section -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-forest-600 bg-forest-50 px-3 py-1.5 rounded-lg border border-forest-200/70">
+                        Cara Kerja
+                    </span>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-900 mt-3 tracking-tight">
+                        Tiga Langkah Mudah Melapor
+                    </h2>
+                </div>
+                <p class="text-slate-500 text-sm sm:text-base max-w-md leading-relaxed">
+                    Setiap laporan melalui validasi spasial wilayah Kota Bandar Lampung dan verifikasi admin agar informasi publik tetap akurat.
+                </p>
+            </div>
+
+            <!-- 3 Kartu Langkah -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+                
+                <!-- Langkah 01 -->
+                <div class="group relative bg-[#F8FAFC] hover:bg-white rounded-3xl p-7 border border-slate-200/80 hover:border-forest-300 shadow-xs hover:shadow-soft transition-all duration-300">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="w-14 h-14 rounded-2xl bg-forest-100 text-forest-700 group-hover:bg-forest-600 group-hover:text-white flex items-center justify-center transition-colors duration-300 shadow-xs">
+                            <i data-lucide="camera" class="w-7 h-7"></i>
+                        </div>
+                        <span class="font-display font-extrabold text-3xl text-slate-200 group-hover:text-forest-200 transition-colors">01</span>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-navy-900 mb-2.5">Unggah Foto Lokasi</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Ambil foto titik penumpukan sampah secara langsung menggunakan kamera HP Anda atau pilih dari galeri sebagai bukti visual lapangan.
+                    </p>
+                </div>
+
+                <!-- Langkah 02 -->
+                <div class="group relative bg-[#F8FAFC] hover:bg-white rounded-3xl p-7 border border-slate-200/80 hover:border-amber-300 shadow-xs hover:shadow-soft transition-all duration-300">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 group-hover:bg-amber-500 group-hover:text-white flex items-center justify-center transition-colors duration-300 shadow-xs">
+                            <i data-lucide="map-pin" class="w-7 h-7"></i>
+                        </div>
+                        <span class="font-display font-extrabold text-3xl text-slate-200 group-hover:text-amber-200 transition-colors">02</span>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-navy-900 mb-2.5">Tentukan Titik di Peta</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Gunakan GPS otomatis atau tandai lokasi akurat pada peta 20 kecamatan di Kota Bandar Lampung beserta patokan alamat terdekat.
+                    </p>
+                </div>
+
+                <!-- Langkah 03 -->
+                <div class="group relative bg-[#F8FAFC] hover:bg-white rounded-3xl p-7 border border-slate-200/80 hover:border-sky-300 shadow-xs hover:shadow-soft transition-all duration-300">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-600 group-hover:bg-sky-600 group-hover:text-white flex items-center justify-center transition-colors duration-300 shadow-xs">
+                            <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+                        </div>
+                        <span class="font-display font-extrabold text-3xl text-slate-200 group-hover:text-sky-200 transition-colors">03</span>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-navy-900 mb-2.5">Verifikasi & Pantau Status</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Admin Dinas Lingkungan Hidup memverifikasi laporan dan memperbarui progres pembersihan armada secara transparan & real-time.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== DAFTAR LAPORAN TERBARU WARGA ==================== -->
+    <section id="daftar-laporan" class="py-16 lg:py-24 bg-[#F8FAFC] scroll-mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Header & Filter Tabs -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-10">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-forest-700 bg-forest-100 px-3 py-1.5 rounded-lg">
+                        Transparansi Publik
+                    </span>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-900 mt-3 tracking-tight">
+                        Laporan Terbaru Warga
+                    </h2>
+                    <p class="text-slate-500 text-sm sm:text-base mt-1">
+                        Pantau langsung titik laporan sampah dan tindak lanjut petugas kebersihan di lapangan.
+                    </p>
+                </div>
+
+                <!-- Filter Buttons -->
+                <div class="flex flex-wrap items-center gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-xs self-start lg:self-auto">
+                    <button onclick="setReportFilter('all')" id="filter-all" class="report-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-navy-900 text-white transition-all cursor-pointer">
+                        Semua
+                    </button>
+                    <button onclick="setReportFilter('Dilaporkan')" id="filter-Dilaporkan" class="report-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-amber-50 hover:text-amber-800 transition-all cursor-pointer flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        Dilaporkan
+                    </button>
+                    <button onclick="setReportFilter('Diproses')" id="filter-Diproses" class="report-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-sky-50 hover:text-sky-800 transition-all cursor-pointer flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                        Diproses
+                    </button>
+                    <button onclick="setReportFilter('Selesai')" id="filter-Selesai" class="report-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-forest-50 hover:text-forest-800 transition-all cursor-pointer flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-forest-600"></span>
+                        Selesai
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Kartu Laporan (Diisi secara dinamis oleh JavaScript) -->
+            <div id="reports-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Cards injected via JS -->
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ==================== SECTION EDUKASI LINGKUNGAN ==================== -->
+    <section id="edukasi" class="py-16 lg:py-20 bg-white border-t border-slate-200/80 scroll-mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-navy-900 rounded-3xl p-8 sm:p-12 text-white relative overflow-hidden shadow-soft">
+                <!-- Foto Latar Belakang Aksi Kebersihan & Lingkungan Hijau -->
+                <img src="https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=1600&q=80" 
+                     alt="Edukasi Pilah Sampah & Lingkungan Bersih" 
+                     onerror="this.style.display='none'"
+                     class="absolute inset-0 w-full h-full object-cover object-center opacity-25 mix-blend-luminosity pointer-events-none">
+                <div class="absolute inset-0 bg-gradient-to-br from-navy-950/95 via-navy-900/90 to-forest-900/90 pointer-events-none"></div>
+
+                <!-- Dekorasi Daun SVG -->
+                <div class="absolute right-0 bottom-0 opacity-10 pointer-events-none">
+                    <svg width="320" height="320" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22L6.66 19.7C7.14 19.87 7.64 20 8 20C19 20 22 3 22 3C21 5 14 5.25 9 6.25C4 7.25 2 11.5 2 13.5C2 15.5 3.75 17.25 3.75 17.25C7 8 17 8 17 8Z"/>
+                    </svg>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+                    <div class="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col justify-center gap-4 bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/15">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-fresh-500/20 text-fresh-400 flex items-center justify-center shrink-0">
+                                <i data-lucide="clock" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white text-sm">Jam Buang Sampah TPS</h4>
+                                <p class="text-xs text-slate-300 mt-0.5">Pukul 18.00 WIB s/d 06.00 WIB agar pengangkutan pagi berjalan optimal.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-fresh-500/20 text-fresh-400 flex items-center justify-center shrink-0">
+                                <i data-lucide="phone-call" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white text-sm">Call Center Kebersihan DLH</h4>
+                                <p class="text-xs text-slate-300 mt-0.5">Layanan cepat tanggap angkutan sampah liar & darurat pohon tumbang.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== BANNER CTA AKSI KEBERSIHAN (FOTO LATAR) ==================== -->
+    <section class="relative py-16 sm:py-20 overflow-hidden bg-navy-950">
+        <!-- Foto Latar Belakang Relawan & Kebersihan Lingkungan -->
+        <img src="https://images.unsplash.com/photo-1618477461853-cf6ed80faba5?auto=format&fit=crop&w=1920&q=80" 
+             alt="Gerakan Kota Bersih Bandar Lampung" 
+             onerror="this.style.display='none'"
+             class="absolute inset-0 w-full h-full object-cover object-center">
+        <!-- Overlay Gelap Hijau Hutan -->
+        <div class="absolute inset-0" style="background: linear-gradient(90deg, rgba(9, 26, 43, 0.92) 0%, rgba(20, 83, 45, 0.86) 100%);"></div>
+
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-6">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-fresh-400 text-xs font-bold uppercase tracking-wider">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                Partisipasi Warga Bandar Lampung
+            </span>
+            <h2 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-white leading-tight">
+                Melihat Tumpukan Sampah di Sekitar Anda?
+            </h2>
+            <p class="text-slate-200 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+                Jangan biarkan sampah menumpuk dan mencemari lingkungan. Ambil foto sekarang, tandai lokasinya di peta, dan tim kebersihan akan segera menindaklanjutinya.
+            </p>
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button onclick="openReportModal()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-forest-500 hover:bg-forest-600 text-white font-bold text-base shadow-glow transition-all flex items-center justify-center gap-2.5 cursor-pointer">
+                    <i data-lucide="camera" class="w-5 h-5"></i>
+                    <span>Kirim Laporan Foto Sekarang</span>
+                </button>
+                <a href="#daftar-laporan" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border border-white/25 font-bold text-base transition-all">
+                    Pantau Progres Laporan
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-navy-950 text-slate-300 pt-14 pb-8 border-t border-navy-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-navy-800/80">
+                
+                <!-- Kolom Brand -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-forest-600 flex items-center justify-center text-white font-display font-extrabold text-lg">
+                            LS
+                        </div>
+                        <div>
+                            <div class="font-display font-extrabold text-xl text-white">
+                                Lapor<span class="text-fresh-400">Sampah</span>
+                            </div>
+                            <p class="text-xs text-slate-400">Laporkan • Bersihkan • Kota Lebih Sehat</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed max-w-sm">
+                        Platform partisipasi publik berbasis geospasial untuk mewujudkan lingkungan Kota Bandar Lampung yang bersih, sehat, dan bebas tumpukan sampah liar.
+                    </p>
+                </div>
+
+                <!-- Tautan Cepat -->
+                <div class="lg:col-span-3 space-y-3">
+                    <h4 class="font-display font-bold text-white text-sm uppercase tracking-wider">Navigasi</h4>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li><a href="#beranda" class="hover:text-fresh-400 transition-colors">Beranda</a></li>
+                        <li><a href="#peta-sebaran" class="hover:text-fresh-400 transition-colors">Peta Sebaran Sampah</a></li>
+                        <li><a href="#daftar-laporan" class="hover:text-fresh-400 transition-colors">Daftar Laporan Warga</a></li>
+                        <li><a href="#edukasi" class="hover:text-fresh-400 transition-colors">Edukasi Pilah Sampah</a></li>
+                    </ul>
+                </div>
+
+                <!-- Kontak Layanan -->
+                <div class="lg:col-span-4 space-y-3">
+                    <h4 class="font-display font-bold text-white text-sm uppercase tracking-wider">Layanan & Kontak</h4>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li class="flex items-start gap-2.5">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-fresh-400 shrink-0 mt-1"></i>
+                            <span>Dinas Lingkungan Hidup Kota Bandar Lampung, Jl. Pulau Sebesi, Sukarame</span>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <i data-lucide="mail" class="w-4 h-4 text-fresh-400 shrink-0"></i>
+                            <span>pengaduan@laporsampah-balam.id</span>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <i data-lucide="phone" class="w-4 h-4 text-fresh-400 shrink-0"></i>
+                            <span>(0721) 123-456 • Layanan Warga 24 Jam</span>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>© 2026 LaporSampah Kota Bandar Lampung. Hak Cipta Dilindungi.</p>
+                <p class="flex items-center gap-1.5 text-slate-400">
+                    Dibuat untuk <span class="text-fresh-400 font-semibold">Bandar Lampung Bersih & Hijau</span>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL BUAT LAPORAN BARU ==================== -->
+    <div id="report-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-navy-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative animate-[fadeIn_0.2s_ease-out]">
+            
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-forest-100 text-forest-700 flex items-center justify-center">
+                        <i data-lucide="camera" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-lg text-navy-900">Buat Laporan Sampah Baru</h3>
+                        <p class="text-xs text-slate-500">Bantu kami menemukan titik sampah di Bandar Lampung</p>
+                    </div>
+                </div>
+                <button onclick="closeReportModal()" class="p-2 rounded-xl text-slate-400 hover:text-navy-900 hover:bg-slate-100 transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Form Laporan -->
+            <form id="new-report-form" onsubmit="handleReportSubmit(event)" class="space-y-4 mt-5">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Nama Pelapor -->
+                    <div>
+                        <label class="block text-xs font-bold text-navy-900 mb-1.5">Nama Pelapor (Opsional)</label>
+                        <input type="text" id="input-name" placeholder="Kosongkan untuk Anonim" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-forest-500 focus:bg-white transition-all">
+                    </div>
+
+                    <!-- Dropdown 20 Kecamatan Bandar Lampung -->
+                    <div>
+                        <label class="block text-xs font-bold text-navy-900 mb-1.5">Kecamatan <span class="text-rose-500">*</span></label>
+                        <select id="input-kecamatan" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-forest-500 focus:bg-white transition-all">
+                            <option value="">Pilih Kecamatan...</option>
+                            <option value="Bumi Waras">Bumi Waras</option>
+                            <option value="Enggal">Enggal</option>
+                            <option value="Kedamaian">Kedamaian</option>
+                            <option value="Kedaton">Kedaton</option>
+                            <option value="Kemiling">Kemiling</option>
+                            <option value="Labuhan Ratu">Labuhan Ratu</option>
+                            <option value="Langkapura">Langkapura</option>
+                            <option value="Panjang">Panjang</option>
+                            <option value="Rajabasa">Rajabasa</option>
+                            <option value="Sukabumi">Sukabumi</option>
+                            <option value="Sukarame">Sukarame</option>
+                            <option value="Tanjung Karang Barat">Tanjung Karang Barat</option>
+                            <option value="Tanjung Karang Pusat">Tanjung Karang Pusat</option>
+                            <option value="Tanjung Karang Timur">Tanjung Karang Timur</option>
+                            <option value="Tanjung Senang">Tanjung Senang</option>
+                            <option value="Teluk Betung Barat">Teluk Betung Barat</option>
+                            <option value="Teluk Betung Selatan">Teluk Betung Selatan</option>
+                            <option value="Teluk Betung Timur">Teluk Betung Timur</option>
+                            <option value="Teluk Betung Utara">Teluk Betung Utara</option>
+                            <option value="Way Halim">Way Halim</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Alamat / Patokan -->
+                <div>
+                    <label class="block text-xs font-bold text-navy-900 mb-1.5">Alamat / Patokan Lokasi <span class="text-rose-500">*</span></label>
+                    <div class="relative">
+                        <input type="text" id="input-address" required placeholder="Contoh: Jl. Ryacudu dekat simpang lampu merah..." class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-forest-500 focus:bg-white transition-all">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-forest-600 absolute left-3 top-3"></i>
+                    </div>
+                </div>
+
+                <!-- Jenis Sampah -->
+                <div>
+                    <label class="block text-xs font-bold text-navy-900 mb-1.5">Kategori Sampah <span class="text-rose-500">*</span></label>
+                    <select id="input-category" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-forest-500 focus:bg-white transition-all">
+                        <option value="Tumpukan Liar">Tumpukan Sampah Liar di Pinggir Jalan</option>
+                        <option value="Sampah Rumah Tangga">Sampah Rumah Tangga Menumpuk</option>
+                        <option value="Saluran Air/Drainase">Sampah Menyumbat Saluran Air / Drainase</option>
+                        <option value="Limbah Konstruksi">Limbah Konstruksi / Puing & Kayu</option>
+                    </select>
+                </div>
+
+                <!-- Upload / Simulasi Foto -->
+                <div>
+                    <label class="block text-xs font-bold text-navy-900 mb-1.5">Foto Bukti Lapangan</label>
+                    <label class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-forest-300 hover:border-forest-500 rounded-2xl bg-forest-50/50 hover:bg-forest-50 cursor-pointer transition-all overflow-hidden relative">
+                        <div id="photo-placeholder" class="flex flex-col items-center justify-center text-center px-4">
+                            <i data-lucide="image-plus" class="w-6 h-6 text-forest-600 mb-1"></i>
+                            <p class="text-xs font-semibold text-forest-800">Klik untuk pilih foto dari HP/Komputer</p>
+                            <p class="text-[11px] text-slate-400">JPG, PNG (Maks. 5MB) • GPS otomatis terdeteksi</p>
+                        </div>
+                        <img id="photo-preview" src="" alt="Preview Foto" class="hidden w-full h-full object-cover">
+                        <input type="file" id="input-photo" accept="image/*" onchange="previewUploadedPhoto(event)" class="hidden">
+                    </label>
+                </div>
+
+                <!-- Deskripsi Singkat -->
+                <div>
+                    <label class="block text-xs font-bold text-navy-900 mb-1.5">Keterangan Tambahan <span class="text-rose-500">*</span></label>
+                    <textarea id="input-desc" rows="2" required placeholder="Jelaskan kondisi tumpukan sampah (misal: sudah 3 hari tidak diangkut, menimbulkan bau)..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-forest-500 focus:bg-white transition-all"></textarea>
+                </div>
+
+                <!-- Tombol Submit -->
+                <div class="pt-2 flex items-center gap-3">
+                    <button type="button" onclick="closeReportModal()" class="w-1/3 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-all cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="w-2/3 py-3 rounded-xl bg-forest-600 hover:bg-forest-700 text-white font-bold text-sm shadow-glow transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        Kirim Laporan Sekarang
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL LOGIN SEDERHANA ==================== -->
+    <div id="login-modal" class="hidden fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="font-display font-bold text-lg text-navy-900">Masuk ke LaporSampah</h3>
+                <button onclick="closeLoginModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-navy-900">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleLoginDemo(event)" class="space-y-4 mt-4">
+                <div>
+                    <label class="block text-xs font-bold text-navy-900 mb-1">Email / NIK Warga</label>
+                    <input type="text" required placeholder="warga@bandarlampung.go.id" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-forest-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-navy-900 mb-1">Kata Sandi</label>
+                    <input type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-forest-500">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm transition-all cursor-pointer">
+                    Masuk Akun
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION (Pengganti alert) ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // Data Awal Laporan Warga di Kota Bandar Lampung
+        let reportsData = [
+            {
+                id: 101,
+                title: "Tumpukan Sampah Liar di Bahu Jalan",
+                kecamatan: "Sukarame",
+                address: "Jl. Endro Suratmin, dekat Simpang Korpri",
+                category: "Tumpukan Liar",
+                status: "Dilaporkan",
+                reporter: "Rizky Pratama",
+                date: "Hari ini, 09:15 WIB",
+                desc: "Tumpukan kantong plastik sampah rumah tangga menumpuk di bahu jalan dan mulai berbau menyengat.",
+                image: "https://placehold.co/600x360/FEF3C7/92400E?text=Foto+Lokasi:+Sukarame",
+                pinX: 66, // Persentase koordinat X di peta SVG
+                pinY: 34  // Persentase koordinat Y di peta SVG
+            },
+            {
+                id: 102,
+                title: "Sampah Menyumbat Saluran Drainase",
+                kecamatan: "Tanjung Karang Pusat",
+                address: "Jl. Raden Intan, Belakang Area Pertokoan",
+                category: "Saluran Air/Drainase",
+                status: "Diproses",
+                reporter: "Siti Aminah",
+                date: "Kemarin, 16:40 WIB",
+                desc: "Botol plastik dan styrofoam menyumbat aliran selokan utama. Tim satgas DLH sudah menuju lokasi.",
+                image: "https://placehold.co/600x360/E0F2FE/075985?text=Foto+Lokasi:+Tj.+Karang+Pusat",
+                pinX: 46,
+                pinY: 48
+            },
+            {
+                id: 103,
+                title: "Pembersihan Tumpukan Sampah Pasar",
+                kecamatan: "Teluk Betung Selatan",
+                address: "Jl. Ikan Hiu, Dekat Pesisir Teluk",
+                category: "Sampah Rumah Tangga",
+                status: "Selesai",
+                reporter: "Hendra Wijaya",
+                date: "2 hari lalu",
+                desc: "Tumpukan sampah sisa aktivitas pasar sudah diangkut bersih menggunakan armada truk DLH.",
+                image: "https://placehold.co/600x360/DCFCE7/166534?text=Selesai+Dibersihkan:+Teluk+Betung",
+                pinX: 35,
+                pinY: 66
+            },
+            {
+                id: 104,
+                title: "Sisa Limbah Kayu & Puing Bangunan",
+                kecamatan: "Kedaton",
+                address: "Jl. Teuku Umar, Gang Kenanga",
+                category: "Limbah Konstruksi",
+                status: "Diproses",
+                reporter: "Anonim",
+                date: "2 hari lalu",
+                desc: "Tumpukan potongan kayu dan karung puing menutupi sebagian trotoar pejalan kaki.",
+                image: "https://placehold.co/600x360/E0F2FE/075985?text=Foto+Lokasi:+Kedaton",
+                pinX: 38,
+                pinY: 28
+            },
+            {
+                id: 105,
+                title: "Sampah Rumah Tangga di Lahan Kosong",
+                kecamatan: "Way Halim",
+                address: "Jl. Kimaja, Perumnas Way Halim",
+                category: "Tumpukan Liar",
+                status: "Selesai",
+                reporter: "Dina Marlina",
+                date: "3 hari lalu",
+                desc: "Sudah dibersihkan dan dipasang papan larangan membuang sampah sembarangan oleh petugas kelurahan.",
+                image: "https://placehold.co/600x360/DCFCE7/166534?text=Selesai+Dibersihkan:+Way+Halim",
+                pinX: 56,
+                pinY: 41
+            },
+            {
+                id: 106,
+                title: "Tumpukan Sampah Dekat Pelabuhan",
+                kecamatan: "Panjang",
+                address: "Jl. Yos Sudarso, Panjang Utara",
+                category: "Sampah Rumah Tangga",
+                status: "Dilaporkan",
+                reporter: "Budi Santoso",
+                date: "Hari ini, 07:30 WIB",
+                desc: "Kontainer sampah penuh meluber hingga ke pinggir jalan raya, membutuhkan armada pengangkut tambahan.",
+                image: "https://placehold.co/600x360/FEF3C7/92400E?text=Foto+Lokasi:+Panjang",
+                pinX: 76,
+                pinY: 56
+            }
+        ];
+
+        // Statistik Dasar (Angka Historis + Laporan Aktif)
+        let statsCount = {
+            total: 142,
+            proses: 28,
+            selesai: 114
+        };
+
+        let currentReportFilter = 'all';
+        let currentMapFilter = 'all';
+        let uploadedPhotoDataUrl = null;
+
+        // Inisialisasi Halaman saat Window Load
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderMapPins();
+            renderReportsList();
+        });
+
+        // ==================== RENDER PIN PETA INTERAKTIF ====================
+        function renderMapPins() {
+            const container = document.getElementById('map-pins-container');
+            container.innerHTML = '';
+
+            const filtered = currentMapFilter === 'all' 
+                ? reportsData 
+                : reportsData.filter(r => r.status === currentMapFilter);
+
+            filtered.forEach(item => {
+                let colorClasses = {
+                    bg: 'bg-amber-500',
+                    ring: 'bg-amber-400',
+                    border: 'border-white'
+                };
+
+                if (item.status === 'Diproses') {
+                    colorClasses = { bg: 'bg-sky-500', ring: 'bg-sky-400', border: 'border-white' };
+                } else if (item.status === 'Selesai') {
+                    colorClasses = { bg: 'bg-forest-600', ring: 'bg-fresh-400', border: 'border-white' };
+                }
+
+                const pinBtn = document.createElement('button');
+                pinBtn.style.left = `${item.pinX}%`;
+                pinBtn.style.top = `${item.pinY}%`;
+                pinBtn.className = 'absolute -translate-x-1/2 -translate-y-1/2 group focus:outline-none cursor-pointer z-10';
+                pinBtn.setAttribute('aria-label', `Laporan di ${item.kecamatan}`);
+                pinBtn.onclick = () => showMapDetail(item);
+
+                pinBtn.innerHTML = `
+                    <span class="relative flex h-6 w-6 items-center justify-center">
+                        <span class="pin-pulse absolute inline-flex h-full w-full rounded-full ${colorClasses.ring} opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-4 w-4 ${colorClasses.bg} border-2 ${colorClasses.border} shadow-md group-hover:scale-125 transition-transform"></span>
+                    </span>
+                    <span class="hidden sm:block opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2 py-0.5 rounded bg-navy-900 text-white text-[10px] font-bold whitespace-nowrap shadow-md pointer-events-none">
+                        ${item.kecamatan}
+                    </span>
+                `;
+
+                container.appendChild(pinBtn);
+            });
+        }
+
+        function showMapDetail(item) {
+            const card = document.getElementById('map-detail-card');
+            const badge = document.getElementById('map-card-status');
+            const iconBox = document.getElementById('map-card-icon');
+            
+            document.getElementById('map-card-kecamatan').textContent = `Kec. ${item.kecamatan}`;
+            document.getElementById('map-card-time').textContent = `• ${item.date}`;
+            document.getElementById('map-card-title').textContent = item.title;
+            document.getElementById('map-card-desc').textContent = item.desc;
+
+            if (item.status === 'Dilaporkan') {
+                badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800';
+                iconBox.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 bg-amber-100 text-amber-600';
+            } else if (item.status === 'Diproses') {
+                badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-100 text-sky-800';
+                iconBox.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 bg-sky-100 text-sky-600';
+            } else {
+                badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-forest-100 text-forest-800';
+                iconBox.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 bg-forest-100 text-forest-600';
+            }
+            badge.textContent = item.status;
+
+            card.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeMapDetail() {
+            document.getElementById('map-detail-card').classList.add('hidden');
+        }
+
+        function filterMapPins(status) {
+            currentMapFilter = status;
+            closeMapDetail();
+            renderMapPins();
+
+            const resetBtn = document.getElementById('btn-map-reset');
+            if (status === 'all') {
+                resetBtn.classList.add('hidden');
+            } else {
+                resetBtn.classList.remove('hidden');
+            }
+        }
+
+        // ==================== RENDER DAFTAR LAPORAN WARGA ====================
+        function renderReportsList() {
+            const grid = document.getElementById('reports-grid');
+            grid.innerHTML = '';
+
+            const filtered = currentReportFilter === 'all'
+                ? reportsData
+                : reportsData.filter(r => r.status === currentReportFilter);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-white rounded-3xl border border-slate-200">
+                        <p class="text-slate-500 font-medium">Belum ada laporan pada kategori status ini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(item => {
+                let badgeStyle = 'bg-amber-100 text-amber-800 border-amber-200';
+                let dotColor = 'bg-amber-500';
+                if (item.status === 'Diproses') {
+                    badgeStyle = 'bg-sky-100 text-sky-800 border-sky-200';
+                    dotColor = 'bg-sky-500';
+                } else if (item.status === 'Selesai') {
+                    badgeStyle = 'bg-forest-100 text-forest-800 border-forest-200';
+                    dotColor = 'bg-forest-600';
+                }
+
+                const card = document.createElement('article');
+                card.className = 'bg-white rounded-3xl overflow-hidden border border-slate-200/90 hover:border-forest-300 shadow-xs hover:shadow-soft transition-all flex flex-col justify-between group';
+
+                card.innerHTML = `
+                    <div>
+                        <!-- Thumbnail Foto -->
+                        <div class="relative h-44 w-full bg-slate-100 overflow-hidden">
+                            <img src="${item.image}" alt="${item.title}" onerror="this.src='https://placehold.co/600x360/DCFCE7/166534?text=Lapor+Sampah+Bandar+Lampung'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute top-3 left-3">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${badgeStyle} shadow-xs backdrop-blur-xs">
+                                    <span class="w-2 h-2 rounded-full ${dotColor}"></span>
+                                    ${item.status}
+                                </span>
+                            </div>
+                            <div class="absolute bottom-3 right-3 bg-navy-900/80 backdrop-blur-xs text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold">
+                                ${item.category}
+                            </div>
+                        </div>
+
+                        <!-- Konten Kartu -->
+                        <div class="p-5">
+                            <div class="flex items-center gap-1.5 text-xs font-bold text-forest-700 mb-1.5">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span>Kec. ${item.kecamatan}</span>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-navy-900 leading-snug mb-2 group-hover:text-forest-700 transition-colors">
+                                ${item.title}
+                            </h3>
+                            <p class="text-xs text-slate-500 font-medium mb-2">${item.address}</p>
+                            <p class="text-sm text-slate-600 line-clamp-2 leading-relaxed">
+                                ${item.desc}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Footer Kartu -->
+                    <div class="px-5 py-3.5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                        <span class="flex items-center gap-1.5 font-medium text-navy-900">
+                            <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i>
+                            ${item.reporter}
+                        </span>
+                        <span>${item.date}</span>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        function setReportFilter(status) {
+            currentReportFilter = status;
+
+            // Reset gaya semua tab
+            document.querySelectorAll('.report-tab-btn').forEach(btn => {
+                btn.className = 'report-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer flex items-center gap-1.5';
+            });
+
+            // Aktifkan tab terpilih
+            const activeBtn = document.getElementById(`filter-${status}`);
+            if (activeBtn) {
+                activeBtn.className = 'report-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-navy-900 text-white transition-all cursor-pointer flex items-center gap-1.5 shadow-xs';
+            }
+
+            renderReportsList();
+        }
+
+        function filterReportsByStat(status) {
+            setReportFilter(status);
+            document.getElementById('daftar-laporan').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ==================== MODAL & FORM LAPORAN BARU ====================
+        function openReportModal() {
+            document.getElementById('report-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeReportModal() {
+            document.getElementById('report-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function openLoginModal() {
+            document.getElementById('login-modal').classList.remove('hidden');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('login-modal').classList.add('hidden');
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Preview Foto saat diunggah pengguna
+        function previewUploadedPhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedPhotoDataUrl = e.target.result;
+                const previewImg = document.getElementById('photo-preview');
+                const placeholder = document.getElementById('photo-placeholder');
+                previewImg.src = uploadedPhotoDataUrl;
+                previewImg.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Submit Laporan Baru
+        function handleReportSubmit(event) {
+            event.preventDefault();
+
+            const nameInput = document.getElementById('input-name').value.trim();
+            const kecamatan = document.getElementById('input-kecamatan').value;
+            const address = document.getElementById('input-address').value.trim();
+            const category = document.getElementById('input-category').value;
+            const desc = document.getElementById('input-desc').value.trim();
+
+            // Generate koordinat acak di dalam poligon peta Bandar Lampung (X: 25-75%, Y: 25-68%)
+            const randomX = Math.floor(Math.random() * 48) + 26;
+            const randomY = Math.floor(Math.random() * 40) + 25;
+
+            const newReport = {
+                id: Date.now(),
+                title: `${category} di ${kecamatan}`,
+                kecamatan: kecamatan,
+                address: address,
+                category: category,
+                status: "Dilaporkan",
+                reporter: nameInput || "Warga Bandar Lampung (Anonim)",
+                date: "Baru saja",
+                desc: desc,
+                image: uploadedPhotoDataUrl || `https://placehold.co/600x360/FEF3C7/92400E?text=Laporan+Baru:+${encodeURIComponent(kecamatan)}`,
+                pinX: randomX,
+                pinY: randomY
+            };
+
+            // Tambahkan ke paling atas daftar
+            reportsData.unshift(newReport);
+
+            // Perbarui Angka Statistik dengan animasi
+            statsCount.total += 1;
+            animateStatNumber('stat-total', statsCount.total);
+
+            // Reset Form & Tutup Modal
+            document.getElementById('new-report-form').reset();
+            uploadedPhotoDataUrl = null;
+            document.getElementById('photo-preview').classList.add('hidden');
+            document.getElementById('photo-placeholder').classList.remove('hidden');
+            closeReportModal();
+
+            // Render ulang Peta & Daftar Laporan
+            currentMapFilter = 'all';
+            document.getElementById('btn-map-reset').classList.add('hidden');
+            renderMapPins();
+            setReportFilter('all');
+
+            // Tampilkan notifikasi sukses
+            showToast(`Terima kasih! Laporan di Kec. ${kecamatan} berhasil dikirim dan ditandai di peta.`);
+        }
+
+        function handleLoginDemo(event) {
+            event.preventDefault();
+            closeLoginModal();
+            showToast('Berhasil masuk sebagai Warga Terverifikasi Bandar Lampung.');
+        }
+
+        // Animasi kenaikan angka statistik
+        function animateStatNumber(elementId, targetValue) {
+            const el = document.getElementById(elementId);
+            el.textContent = targetValue;
+            el.classList.add('scale-125', 'text-forest-600');
+            setTimeout(() => {
+                el.classList.remove('scale-125', 'text-forest-600');
+            }, 400);
+        }
+
+        // Komponen Notifikasi Toast
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto flex items-center gap-3 bg-navy-900 text-white px-4 py-3.5 rounded-2xl shadow-xl border border-navy-700 max-w-sm transition-all transform translate-y-0 opacity-100';
+            toast.innerHTML = `
+                <div class="w-8 h-8 rounded-xl bg-forest-500/20 text-fresh-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="check-circle" class="w-5 h-5"></i>
+                </div>
+                <p class="text-xs sm:text-sm font-medium leading-snug">${message}</p>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4500);
+        }
+    </script>
+</body>
+</html>

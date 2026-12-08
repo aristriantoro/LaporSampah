@@ -1,3 +1,4 @@
+import { BadgeCheck, CheckCircle2, Clock, Flag, MapPin, RefreshCw } from 'lucide-react';
 import { ReportStatus } from '../types';
 import { formatStatusLabel } from '../utils/format';
 
@@ -8,23 +9,22 @@ interface StatusBadgeProps {
 
 const STATUS_STYLES: Record<
   ReportStatus,
-  { container: string; dot: string; icon: string; filled?: boolean }
+  { container: string; dot: string; Icon: typeof Flag }
 > = {
   dilaporkan: {
-    container: 'bg-warning-container text-on-warning-container border border-orange-accent/25',
-    dot: 'bg-orange-accent',
-    icon: 'flag',
+    container: 'bg-amber-100 text-amber-800 border border-amber-200',
+    dot: 'bg-amber-500',
+    Icon: Flag,
   },
   diproses: {
-    container: 'bg-primary-container text-on-primary-container border border-primary/20',
-    dot: 'bg-primary',
-    icon: 'autorenew',
+    container: 'bg-sky-100 text-sky-800 border border-sky-200',
+    dot: 'bg-sky-500',
+    Icon: RefreshCw,
   },
   selesai: {
-    container: 'bg-success-container text-on-success-container border border-success/20',
-    dot: 'bg-success',
-    icon: 'check_circle',
-    filled: true,
+    container: 'bg-forest-100 text-forest-800 border border-forest-200',
+    dot: 'bg-forest-600',
+    Icon: CheckCircle2,
   },
 };
 
@@ -35,18 +35,10 @@ export function StatusBadge({ status, compact = false }: StatusBadgeProps) {
       role="status"
       data-component-id={`badge-status-${status}`}
       className={`inline-flex items-center gap-1.5 ${
-        compact ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-1 text-label-md'
-      } rounded-full font-label font-semibold whitespace-nowrap ${style.container}`}
-      data-design-text-token="label-md"
+        compact ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-1 text-xs'
+      } rounded-full font-semibold whitespace-nowrap backdrop-blur-xs ${style.container}`}
     >
-      <span
-        className={`material-symbols-outlined ${compact ? 'text-[13px]' : 'text-[15px]'} ${
-          style.filled ? 'icon-filled' : ''
-        }`}
-        aria-hidden="true"
-      >
-        {style.icon}
-      </span>
+      <span className={`w-2 h-2 rounded-full ${style.dot}`} aria-hidden="true" />
       <span>{formatStatusLabel(status)}</span>
     </span>
   );
@@ -58,40 +50,28 @@ interface VerificationBadgeProps {
 }
 
 export function VerificationBadge({ isVerified, compact = false }: VerificationBadgeProps) {
+  const Icon = isVerified ? BadgeCheck : Clock;
   return (
     <span
       role="status"
       className={`inline-flex items-center gap-1.5 ${
-        compact ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-1 text-label-md'
-      } rounded-full font-label font-semibold whitespace-nowrap ${
+        compact ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-1 text-xs'
+      } rounded-full font-semibold whitespace-nowrap ${
         isVerified
-          ? 'bg-success-container text-on-success-container border border-success/20'
-          : 'bg-neutral-container text-on-neutral-container border border-outline-variant'
+          ? 'bg-forest-100 text-forest-800 border border-forest-200'
+          : 'bg-slate-100 text-slate-700 border border-slate-200'
       }`}
-      data-design-text-token="label-md"
     >
-      <span
-        className={`material-symbols-outlined ${compact ? 'text-[13px]' : 'text-[15px]'} ${
-          isVerified ? 'icon-filled' : ''
-        }`}
-        aria-hidden="true"
-      >
-        {isVerified ? 'verified' : 'schedule'}
-      </span>
-      <span>{isVerified ? 'Terverifikasi' : 'Menunggu verifikasi'}</span>
+      <Icon className={compact ? 'w-3 h-3' : 'w-3.5 h-3.5'} aria-hidden="true" />
+      <span>{isVerified ? 'Terverifikasi' : 'Menunggu Verifikasi'}</span>
     </span>
   );
 }
 
 export function KecamatanChip({ kecamatan }: { kecamatan: string }) {
   return (
-    <span
-      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container/80 text-on-primary-container border border-primary/15 font-label text-label-md font-semibold whitespace-nowrap"
-      data-design-text-token="label-md"
-    >
-      <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
-        pin_drop
-      </span>
+    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-forest-50 border border-forest-200 text-forest-800 text-xs font-semibold">
+      <MapPin className="w-3.5 h-3.5 text-forest-600 shrink-0" aria-hidden="true" />
       <span>Kec. {kecamatan}</span>
     </span>
   );

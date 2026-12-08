@@ -4,6 +4,77 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-navy-800: #163A5F;
+  --color-navy-900: #0F2942;
+  --color-navy-950: #091A2B;
+  --color-forest-50: #F0FDF4;
+  --color-forest-100: #DCFCE7;
+  --color-forest-500: #22C55E;
+  --color-forest-600: #16A34A;
+  --color-forest-700: #15803D;
+  --color-forest-800: #166534;
+  --color-page-bg: #F8FAFC;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-page-bg);
+  color: var(--color-navy-900);
+  overflow-x: hidden;
+}
+
+/* Pola Grid Halus untuk Latar Peta & Hero */
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(22, 101, 52, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(22, 101, 52, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Animasi Pulse pada Pin Peta */
+@keyframes pinPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  70% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.pin-pulse {
+  animation: pinPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Custom thin scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Material Symbols fallback styling */
 .material-symbols-outlined {
   display: inline-block;
   width: 1em;
@@ -82,48 +153,15 @@
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, #e6eaef 25%, #f5f8fb 50%, #e6eaef 75%);
+  background: linear-gradient(90deg, #E2E8F0 25%, #F8FAFC 50%, #E2E8F0 75%);
   background-size: 200% 100%;
   animation: shimmer 1.6s infinite linear;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 /* Leaflet popup refinement */
 .leaflet-popup-content-wrapper {
-  border-radius: 14px !important;
-  box-shadow: 0 10px 28px rgba(18, 38, 58, 0.16) !important;
-  border: 1px solid #dbe4ee;
+  border-radius: 16px !important;
+  box-shadow: 0 10px 40px -10px rgba(15, 41, 66, 0.16) !important;
+  border: 1px solid #E2E8F0;
   padding: 2px;
-}
-
-.leaflet-popup-content {
-  margin: 12px !important;
-}
-
-.leaflet-popup-tip {
-  box-shadow: 0 4px 12px rgba(18, 38, 58, 0.1) !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* Leaflet accessibility & custom marker reset */
-.laporsampah-marker-wrapper {
-  background: transparent;
-  border: none;
-}
-
-.leaflet-container {
-  font-family: 'Inter', system-ui, sans-serif;
-  z-index: 1;
 }

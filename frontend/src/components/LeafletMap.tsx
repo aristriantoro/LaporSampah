@@ -18,20 +18,20 @@ import { StatusBadge, VerificationBadge } from './StatusBadge';
 
 function createReportMarkerIcon(status: ReportStatus, isVerified: boolean, isSelected = false): L.DivIcon {
   const size = isSelected ? 40 : 36;
-  let bgClass = 'bg-orange-accent text-on-primary';
+  let bgClass = 'bg-amber-500 text-white';
   let iconName = 'flag';
 
   if (status === 'diproses') {
-    bgClass = 'bg-primary text-on-primary';
+    bgClass = 'bg-sky-500 text-white';
     iconName = 'autorenew';
   } else if (status === 'selesai') {
-    bgClass = 'bg-success text-on-success';
+    bgClass = 'bg-forest-600 text-white';
     iconName = 'check';
   }
 
   const classes = isVerified
-    ? `${bgClass} border-2 border-surface shadow-md`
-    : 'bg-surface text-on-surface-variant border-2 border-dashed border-outline shadow-md';
+    ? `${bgClass} border-2 border-white shadow-md`
+    : 'bg-white text-slate-600 border-2 border-dashed border-slate-400 shadow-md';
 
   const displayIcon = isVerified ? iconName : 'schedule';
   const ringClass = isSelected ? 'ring-[3px] ring-primary/30' : '';
@@ -138,10 +138,10 @@ export function LeafletMap(props: LeafletMapProps) {
 
   const cityStyle = useMemo<L.PathOptions>(
     () => ({
-      color: '#1565C0',
+      color: '#166534',
       weight: 2.5,
-      fillColor: '#1565C0',
-      fillOpacity: 0.08,
+      fillColor: '#DCFCE7',
+      fillOpacity: 0.14,
     }),
     []
   );
