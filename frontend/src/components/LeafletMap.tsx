@@ -329,27 +329,27 @@ export function LeafletMap(props: LeafletMapProps) {
           <span className="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">
             {props.mode === 'admin' ? 'Legenda Marker' : 'Status Laporan'}
           </span>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-label text-label-md text-on-surface">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-label text-label-md text-navy-900">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-orange-accent inline-block" />
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" />
               Dilaporkan
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-primary inline-block" />
+              <span className="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block" />
               Diproses
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-success inline-block" />
+              <span className="w-2.5 h-2.5 rounded-full bg-forest-600 inline-block" />
               Selesai
             </span>
             {props.mode === 'admin' && (
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full border border-dashed border-outline bg-surface inline-block" />
+                <span className="w-2.5 h-2.5 rounded-full border border-dashed border-slate-400 bg-white inline-block" />
                 Belum diverifikasi
               </span>
             )}
-            <span className="inline-flex items-center gap-1.5 text-primary">
-              <span className="w-3 h-2 border-2 border-primary bg-primary/10 inline-block rounded-[2px]" />
+            <span className="inline-flex items-center gap-1.5 text-forest-800">
+              <span className="w-3 h-2 border-2 border-forest-800 bg-forest-100/70 inline-block rounded-[2px]" />
               Batas Kota
             </span>
           </div>
