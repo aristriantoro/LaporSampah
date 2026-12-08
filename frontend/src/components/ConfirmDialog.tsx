@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Button } from './ui/Button';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -38,13 +39,13 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-on-surface/50 flex items-center justify-center p-gutter-xl"
+      className="fixed inset-0 z-50 bg-on-surface/50 backdrop-blur-[2px] animate-fade-in flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
     >
-      <div className="bg-surface border border-outline-variant rounded-lg p-gutter-xl max-w-md w-full shadow-xl flex flex-col gap-gutter-lg">
-        <div className="flex items-start gap-gutter-md">
+      <div className="bg-surface border border-outline-variant rounded-lg p-6 max-w-md w-full shadow-elevated animate-scale-in flex flex-col gap-5">
+        <div className="flex items-start gap-3.5">
           <div
             className={`w-11 h-11 rounded-full shrink-0 flex items-center justify-center ${
               isDanger ? 'bg-error-container text-error' : 'bg-primary-container text-primary'
@@ -54,7 +55,7 @@ export function ConfirmDialog({
               {isDanger ? 'warning' : 'help'}
             </span>
           </div>
-          <div className="flex flex-col gap-gutter-xs">
+          <div className="flex flex-col gap-1">
             <h2
               id="confirm-dialog-title"
               className="font-title text-title-lg text-on-surface"
@@ -62,39 +63,29 @@ export function ConfirmDialog({
             >
               {title}
             </h2>
-            <p className="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+            <p className="font-body text-body-md text-on-surface-variant leading-relaxed" data-design-text-token="body-md">
               {message}
             </p>
           </div>
         </div>
 
         {note && (
-          <div className="bg-background border border-outline-variant rounded-md p-gutter-md font-body text-body-md text-on-surface-variant">
+          <div className="bg-background border border-outline-variant rounded-md p-3.5 font-body text-body-md text-on-surface-variant">
             {note}
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-gutter-md">
-          <button
-            type="button"
-            disabled={loading}
-            onClick={onCancel}
-            className="inline-flex items-center justify-center h-[44px] px-gutter-lg rounded-md border border-outline bg-surface text-on-surface font-label text-body-md font-semibold hover:bg-background focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/30 disabled:opacity-60"
-          >
+        <div className="flex items-center justify-end gap-3 pt-1">
+          <Button variant="secondary" disabled={loading} onClick={onCancel}>
             Batal
-          </button>
-          <button
-            type="button"
-            disabled={loading}
+          </Button>
+          <Button
+            variant={isDanger ? 'danger' : 'primary'}
+            loading={loading}
             onClick={onConfirm}
-            className={`inline-flex items-center justify-center h-[44px] px-gutter-lg rounded-md font-label text-body-md font-semibold transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/30 disabled:opacity-60 ${
-              isDanger
-                ? 'bg-error text-on-error hover:bg-on-error-container'
-                : 'bg-primary text-on-primary hover:bg-primary-dark'
-            }`}
           >
             {loading ? 'Memproses…' : confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

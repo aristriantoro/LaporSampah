@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { LoadingState } from './components/StateViews';
+import { ToastProvider } from './components/ui/Toast';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import { AdminMapPage } from './pages/AdminMapPage';
 import { AdminReportDetailPage } from './pages/AdminReportDetailPage';
@@ -62,7 +63,8 @@ function RequireAdmin({ children }: { children: React.ReactElement }) {
 export function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <ToastProvider>
+        <BrowserRouter>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
@@ -115,7 +117,8 @@ export function App() {
 
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
-      </BrowserRouter>
+        </BrowserRouter>
+      </ToastProvider>
     </AuthProvider>
   );
 }

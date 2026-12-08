@@ -13,22 +13,22 @@ const BANNER_STYLE: Record<
   { classes: string; icon: string; role: 'status' | 'alert' }
 > = {
   success: {
-    classes: 'bg-success-container text-on-success-container',
+    classes: 'bg-success-container/80 text-on-success-container border border-success/25',
     icon: 'check_circle',
     role: 'status',
   },
   error: {
-    classes: 'bg-error-container text-on-error-container',
+    classes: 'bg-error-container/80 text-on-error-container border border-error/25',
     icon: 'error',
     role: 'alert',
   },
   warning: {
-    classes: 'bg-warning-container text-on-warning-container',
+    classes: 'bg-warning-container/80 text-on-warning-container border border-orange-accent/25',
     icon: 'warning',
     role: 'alert',
   },
   info: {
-    classes: 'bg-primary-container text-on-primary-container',
+    classes: 'bg-primary-container/80 text-on-primary-container border border-primary/20',
     icon: 'info',
     role: 'status',
   },
@@ -39,12 +39,12 @@ export function Banner({ variant, children, className = '' }: BannerProps) {
   return (
     <div
       role={cfg.role}
-      className={`flex items-start gap-gutter-md p-gutter-md rounded-md ${cfg.classes} ${className}`}
+      className={`animate-fade-in flex items-start gap-3 p-3.5 rounded-md ${cfg.classes} ${className}`}
     >
       <span className="material-symbols-outlined text-[20px] shrink-0 mt-0.5" aria-hidden="true">
         {cfg.icon}
       </span>
-      <div className="font-body text-body-md font-semibold flex-1" data-design-text-token="body-md">
+      <div className="font-body text-body-md font-medium flex-1 leading-relaxed" data-design-text-token="body-md">
         {children}
       </div>
     </div>

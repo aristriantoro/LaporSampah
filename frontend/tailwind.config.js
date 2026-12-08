@@ -36,7 +36,13 @@ export default {
         DEFAULT: '12px',
         md: '12px',
         lg: '16px',
+        xl: '20px',
         full: '9999px',
+      },
+      boxShadow: {
+        card: '0 1px 3px rgba(18, 38, 58, 0.04), 0 6px 16px rgba(18, 38, 58, 0.04)',
+        'card-hover': '0 4px 12px rgba(18, 38, 58, 0.07), 0 12px 24px rgba(21, 101, 192, 0.06)',
+        elevated: '0 10px 30px rgba(18, 38, 58, 0.10)',
       },
       spacing: {
         'gutter-xs': '4px',

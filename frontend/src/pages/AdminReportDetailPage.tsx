@@ -5,6 +5,8 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { LeafletMap } from '../components/LeafletMap';
 import { ErrorState, LoadingState } from '../components/StateViews';
 import { KecamatanChip, StatusBadge, VerificationBadge } from '../components/StatusBadge';
+import { Button } from '../components/ui/Button';
+import { useToast } from '../components/ui/Toast';
 import { useRegions } from '../hooks/useRegions';
 import { AdminLayout } from '../layouts/AdminLayout';
 import { api, extractApiError } from '../services/api';
@@ -15,6 +17,7 @@ export function AdminReportDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { regions } = useRegions();
+  const { showToast } = useToast();
 
   const [report, setReport] = useState<AdminReport | null>(null);
   const [loading, setLoading] = useState(true);
@@ -59,11 +62,11 @@ export function AdminReportDetailPage() {
         expectedUpdatedAt: report.updatedAt,
       });
       setReport(res.data.report);
-      setActionSuccess(
-        verified
-          ? 'Laporan berhasil diverifikasi dan sekarang tampil pada peta publik.'
-          : 'Verifikasi laporan dicabut. Laporan tidak lagi tampil di publik.'
-      );
+      const msg = verified
+        ? 'Laporan berhasil diverifikasi dan sekarang tampil pada peta publik.'
+        : 'Verifikasi laporan dicabut. Laporan tidak lagi tampil di publik.';
+      setActionSuccess(msg);
+      showToast(verified ? 'Laporan diverifikasi.' : 'Verifikasi dicabut.', 'success');
       setConfirmRevoke(false);
     } catch (err: unknown) {
       const status = (err as { response?: { status?: number } })?.response?.status;
@@ -90,7 +93,9 @@ export function AdminReportDetailPage() {
         expectedUpdatedAt: report.updatedAt,
       });
       setReport(res.data.report);
-      setActionSuccess(`Status laporan diperbarui menjadi ${formatStatusLabel(pendingStatus)}.`);
+      const msg = `Status laporan diperbarui menjadi ${formatStatusLabel(pendingStatus)}.`;
+      setActionSuccess(msg);
+      showToast(msg, 'success');
       setPendingStatus(null);
     } catch (err: unknown) {
       const status = (err as { response?: { status?: number } })?.response?.status;
@@ -111,6 +116,7 @@ export function AdminReportDetailPage() {
     setActionError(null);
     try {
       await api.delete(`/admin/reports/${report.id}`);
+      showToast(`Laporan #${report.id} berhasil dihapus.`, 'info');
       navigate('/admin', { replace: true });
     } catch (err) {
       setActionError(extractApiError(err));
@@ -132,11 +138,11 @@ export function AdminReportDetailPage() {
 
   return (
     <AdminLayout title={report ? `Detail Laporan #${report.id}` : 'Detail Laporan'}>
-      <div className="flex flex-col gap-gutter-lg">
+      <div className="flex flex-col gap-5">
         <div>
           <Link
             to="/admin"
-            className="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-md rounded-md border border-outline-variant bg-surface text-on-surface font-label text-body-md font-semibold hover:bg-background"
+            className="inline-flex items-center gap-2 h-[40px] px-3.5 rounded-md border border-outline-variant bg-surface text-on-surface font-label text-body-md font-semibold hover:bg-background transition-colors"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               arrow_back
@@ -152,7 +158,7 @@ export function AdminReportDetailPage() {
           <>
             {conflictError && (
               <Banner variant="warning">
-                <div className="flex items-center justify-between gap-gutter-md">
+                <div className="flex items-center justify-between gap-4">
                   <span>{conflictError}</span>
                   <button type="button" onClick={loadDetail} className="underline font-semibold shrink-0">
                     Muat Ulang
@@ -163,10 +169,10 @@ export function AdminReportDetailPage() {
             {actionError && <Banner variant="error">{actionError}</Banner>}
             {actionSuccess && <Banner variant="success">{actionSuccess}</Banner>}
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fade-up">
               {/* Kolom kiri: Foto, Keterangan, Peta */}
-              <div className="lg:col-span-7 flex flex-col gap-gutter-lg">
-                <div className="bg-surface border border-outline-variant rounded-lg overflow-hidden shadow-[0_2px_8px_rgba(18,38,58,0.04)]">
+              <div className="lg:col-span-7 flex flex-col gap-6">
+                <div className="bg-surface border border-outline-variant rounded-xl overflow-hidden shadow-card">
                   <div className="aspect-[16/10] bg-neutral-container">
                     <img
                       src={report.photoUrl}
@@ -174,15 +180,15 @@ export function AdminReportDetailPage() {
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <div className="p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-sm">
+                  <div className="p-5 md:p-6 flex flex-col gap-2">
                     <h2 className="font-title text-title-lg text-on-surface">Keterangan Pelapor</h2>
-                    <p className="font-body text-body-lg text-on-surface text-pretty">
+                    <p className="font-body text-body-lg text-on-surface text-pretty leading-relaxed">
                       {report.description}
                     </p>
                   </div>
                 </div>
 
-                <div className="bg-surface border border-outline-variant rounded-lg p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-md shadow-[0_2px_8px_rgba(18,38,58,0.04)]">
+                <div className="bg-surface border border-outline-variant rounded-xl p-5 md:p-6 flex flex-col gap-3 shadow-card">
                   <h2 className="font-title text-title-lg text-on-surface">Lokasi Persis pada Peta</h2>
                   <LeafletMap
                     mode="detail"
@@ -196,52 +202,52 @@ export function AdminReportDetailPage() {
               </div>
 
               {/* Kolom kanan: Metadata & Aksi Admin */}
-              <div className="lg:col-span-5 flex flex-col gap-gutter-lg">
-                <section className="bg-surface border border-outline-variant rounded-lg p-gutter-lg md:p-gutter-xl shadow-[0_2px_8px_rgba(18,38,58,0.04)] flex flex-col gap-gutter-lg">
-                  <div className="flex flex-wrap items-center gap-gutter-sm">
+              <div className="lg:col-span-5 flex flex-col gap-5">
+                <section className="bg-surface border border-outline-variant rounded-xl p-5 md:p-6 shadow-card flex flex-col gap-5">
+                  <div className="flex flex-wrap items-center gap-2">
                     <VerificationBadge isVerified={report.isVerified} />
                     <StatusBadge status={report.status} />
                   </div>
 
-                  <dl className="flex flex-col gap-gutter-md divide-y divide-outline-variant">
-                    <div className="pt-gutter-sm first:pt-0 flex justify-between gap-gutter-md">
+                  <dl className="flex flex-col gap-3.5 divide-y divide-outline-variant">
+                    <div className="flex justify-between gap-4">
                       <dt className="font-label text-label-md text-on-surface-variant">Nomor Laporan</dt>
                       <dd className="font-mono text-body-md font-bold text-on-surface">#{report.id}</dd>
                     </div>
-                    <div className="pt-gutter-md flex justify-between gap-gutter-md">
+                    <div className="pt-3.5 flex justify-between gap-4">
                       <dt className="font-label text-label-md text-on-surface-variant">Wilayah</dt>
                       <dd className="text-right">
                         <KecamatanChip kecamatan={report.kecamatan} />
                         {report.kelurahan && (
-                          <p className="font-body text-body-md text-on-surface-variant mt-1">
+                          <p className="font-body text-label-md text-on-surface-variant mt-1">
                             Kelurahan {report.kelurahan}
                           </p>
                         )}
                       </dd>
                     </div>
-                    <div className="pt-gutter-md flex justify-between gap-gutter-md">
+                    <div className="pt-3.5 flex justify-between gap-4">
                       <dt className="font-label text-label-md text-on-surface-variant">Koordinat Persis</dt>
-                      <dd className="font-mono text-body-md text-on-surface tabular-nums">
+                      <dd className="font-mono text-label-md text-on-surface tabular-nums">
                         {report.exactLatitude.toFixed(6)}, {report.exactLongitude.toFixed(6)}
                       </dd>
                     </div>
-                    <div className="pt-gutter-md flex justify-between gap-gutter-md">
+                    <div className="pt-3.5 flex justify-between gap-4">
                       <dt className="font-label text-label-md text-on-surface-variant">Tanggal Laporan</dt>
                       <dd className="font-body text-body-md text-on-surface tabular-nums text-right">
                         {formatDateWIB(report.createdAt, true)}
                       </dd>
                     </div>
-                    <div className="pt-gutter-md flex flex-col gap-1">
+                    <div className="pt-3.5 flex flex-col gap-0.5">
                       <dt className="font-label text-label-md text-on-surface-variant">Akun Pelapor</dt>
                       <dd className="font-body text-body-md font-semibold text-on-surface">
                         {report.reporter.name}
                       </dd>
-                      <dd className="font-body text-body-md text-on-surface-variant">
+                      <dd className="font-body text-label-md text-on-surface-variant">
                         {report.reporter.email}
                       </dd>
                     </div>
                     {report.verifiedAt && (
-                      <div className="pt-gutter-md flex flex-col gap-1">
+                      <div className="pt-3.5 flex flex-col gap-0.5">
                         <dt className="font-label text-label-md text-on-surface-variant">Diverifikasi</dt>
                         <dd className="font-body text-body-md text-on-surface tabular-nums">
                           {formatDateWIB(report.verifiedAt, true)}
@@ -253,29 +259,29 @@ export function AdminReportDetailPage() {
                 </section>
 
                 {/* Kontrol Verifikasi */}
-                <section className="bg-surface border border-outline-variant rounded-lg p-gutter-lg md:p-gutter-xl shadow-[0_2px_8px_rgba(18,38,58,0.04)] flex flex-col gap-gutter-md">
+                <section className="bg-surface border border-outline-variant rounded-xl p-5 md:p-6 shadow-card flex flex-col gap-3">
                   <h2 className="font-title text-title-lg text-on-surface">Verifikasi Laporan</h2>
                   {!report.isVerified ? (
-                    <button
-                      type="button"
-                      disabled={busy}
+                    <Button
+                      variant="success"
+                      size="lg"
+                      fullWidth
+                      loading={busy}
+                      icon="verified"
                       onClick={() => handleVerify(true)}
-                      className="inline-flex items-center justify-center gap-gutter-sm h-[48px] px-gutter-xl rounded-md bg-primary text-on-primary font-label text-body-lg font-semibold hover:bg-primary-dark disabled:opacity-60"
                     >
-                      <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                        verified
-                      </span>
-                      <span>Verifikasi</span>
-                    </button>
+                      Verifikasi Laporan
+                    </Button>
                   ) : (
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
+                      size="md"
+                      fullWidth
                       disabled={busy || report.status !== 'dilaporkan'}
                       onClick={() => setConfirmRevoke(true)}
-                      className="inline-flex items-center justify-center gap-gutter-sm h-[48px] px-gutter-xl rounded-md border border-primary bg-surface text-primary font-label text-body-md font-semibold hover:bg-primary-container disabled:bg-neutral-container disabled:text-on-neutral-container disabled:border-outline-variant disabled:cursor-not-allowed"
                     >
-                      <span>Cabut Verifikasi</span>
-                    </button>
+                      Cabut Verifikasi
+                    </Button>
                   )}
                   {report.isVerified && report.status !== 'dilaporkan' && (
                     <p className="font-body text-label-md text-on-surface-variant">
@@ -285,17 +291,17 @@ export function AdminReportDetailPage() {
                 </section>
 
                 {/* Kontrol Ubah Status */}
-                <section className="bg-surface border border-outline-variant rounded-lg p-gutter-lg md:p-gutter-xl shadow-[0_2px_8px_rgba(18,38,58,0.04)] flex flex-col gap-gutter-md">
+                <section className="bg-surface border border-outline-variant rounded-xl p-5 md:p-6 shadow-card flex flex-col gap-3">
                   <div>
                     <h2 className="font-title text-title-lg text-on-surface">Ubah Status</h2>
                     {!report.isVerified && (
                       <p className="font-body text-body-md text-on-surface-variant mt-1">
-                        Verifikasi laporan terlebih dahulu.
+                        Verifikasi laporan terlebih dahulu untuk mengubah status.
                       </p>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-3 gap-gutter-xs bg-background p-1 rounded-md border border-outline-variant">
+                  <div className="grid grid-cols-3 gap-1.5 bg-background p-1.5 rounded-lg border border-outline-variant">
                     {(['dilaporkan', 'diproses', 'selesai'] as ReportStatus[]).map((st) => {
                       const isCurrent = report.status === st;
                       const allowed = canMoveTo(st);
@@ -305,7 +311,7 @@ export function AdminReportDetailPage() {
                           type="button"
                           disabled={busy || !allowed}
                           onClick={() => setPendingStatus(st)}
-                          className={`min-h-[44px] px-gutter-sm rounded-sm font-label text-label-md transition-colors ${
+                          className={`min-h-[42px] px-2 rounded-md font-label text-label-md font-semibold transition-all ${
                             isCurrent
                               ? 'bg-primary text-on-primary shadow-sm'
                               : allowed
@@ -324,23 +330,25 @@ export function AdminReportDetailPage() {
                 </section>
 
                 {/* Hapus laporan spam/tidak valid (OQ-02 soft delete) */}
-                <section className="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex items-center justify-between gap-gutter-md">
+                <section className="bg-surface border border-error/25 rounded-xl p-5 flex items-center justify-between gap-4 shadow-card">
                   <div>
                     <p className="font-label text-body-md font-semibold text-on-surface">
                       Laporan Tidak Valid / Spam
                     </p>
-                    <p className="font-body text-label-md text-on-surface-variant">
+                    <p className="font-body text-label-md text-on-surface-variant mt-0.5">
                       Hapus laporan dari daftar aktif dan peta publik.
                     </p>
                   </div>
-                  <button
-                    type="button"
+                  <Button
+                    variant="danger"
+                    size="md"
                     disabled={busy}
+                    icon="delete"
                     onClick={() => setConfirmDelete(true)}
-                    className="inline-flex items-center justify-center h-[44px] px-gutter-lg rounded-md border border-error text-error font-label text-body-md font-semibold hover:bg-error-container/40 shrink-0"
+                    className="shrink-0"
                   >
                     Hapus
-                  </button>
+                  </Button>
                 </section>
               </div>
             </div>
