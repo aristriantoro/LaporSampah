@@ -21,14 +21,38 @@ function requiredEnv(name: string, devFallback?: string): string {
   throw new Error(`Environment variable ${name} wajib diisi.`);
 }
 
+const normalizeOrigin = (val: string) => val.trim().replace(/\/+$/, '');
+
+const allowedOrigins = new Set<string>(
+  [
+    process.env.FRONTEND_ORIGIN,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : undefined,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+  ]
+    .filter((v): v is string => Boolean(v && v.trim().length > 0))
+    .map(normalizeOrigin)
+);
+
+if (allowedOrigins.size === 0) {
+  allowedOrigins.add('http://localhost:5173');
+}
+
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   isProd: process.env.NODE_ENV === 'production',
   isVercel: process.env.VERCEL === '1',
   port: intEnv('PORT', 4000),
   frontendOrigin:
-    process.env.FRONTEND_ORIGIN ||
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:5173'),
+    process.env.FRONTEND_ORIGIN
+      ? normalizeOrigin(process.env.FRONTEND_ORIGIN)
+      : process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : process.env.VERCEL_URL
+          ? `https://${process.env.VERCEL_URL}`
+          : 'http://localhost:5173',
+  allowedOrigins,
   trustProxy: process.env.TRUST_PROXY === 'true' || process.env.VERCEL === '1',
   databaseUrl: requiredEnv(
     'DATABASE_URL',

@@ -28,7 +28,9 @@ export function csrfProtection(req: Request, res: Response, next: NextFunction):
 
   // Periksa Origin header bila tersedia
   const origin = req.headers.origin;
-  if (origin && origin !== env.frontendOrigin) {
+  const host = req.headers.host;
+  const isSameHost = Boolean(origin && host && origin === `https://${host}`);
+  if (origin && !isSameHost && !env.allowedOrigins.has(origin)) {
     res.status(403).json({ error: 'Permintaan lintas origin tidak diizinkan.' });
     return;
   }
